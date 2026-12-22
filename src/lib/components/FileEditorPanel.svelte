@@ -18,6 +18,7 @@
 	import { dirtyFieldPatch } from '$lib/core/dirtyPatch.js';
 	import {
 		apiBlobUrl,
+		apiDeleteFilesFromDisk,
 		apiGetFileClasses,
 		apiUpdateClassRecord,
 		apiRenameFile,
@@ -41,10 +42,12 @@
 	import { untrack } from 'svelte';
 	import FieldInput from './FieldInput.svelte';
 	import MetadataButton from './MetadataButton.svelte';
+	import FilePreviewDialog from './FilePreviewDialog.svelte';
 	import EditorPanelShell from './EditorPanelShell.svelte';
 	import { createAutosave } from '$lib/actions/autosave.svelte.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import * as Select from '$lib/components/ui/select/index.js';
 	import { FileText, Loader2, Check, ChevronDown, ChevronRight } from 'lucide-svelte';
 	import type { ClassSummary, FileItem, ClassConfig } from '$lib/core/types.js';
@@ -80,7 +83,8 @@
 		onNext,
 		onclose,
 		onSaved,
-		onStructureChanged
+		onStructureChanged,
+		onDeleted
 	}: {
 		file: FileItem;
 		classes: ClassSummary[];
@@ -100,7 +104,12 @@
 		onSaved?: (saved: SavedSections) => void;
 		/** Membership/name/metadata changed — the host should refresh the grid + class meta. */
 		onStructureChanged: () => void;
+		onDeleted: (fileId: string) => void;
 	} = $props();
+
+	let deleteOpen = $state(false);
+	let deleting = $state(false);
+	let deleteError = $state<string | null>(null);
 
 	let sections = $state<Section[]>([]);
 	let loading = $state(true);
@@ -168,7 +177,7 @@
 	// Shared autosave: `saveDirtySections` runs on field blur / discrete change / Enter / prev-next /
 	// close (`autosave.commit`), with a slow 3s idle safety net. `onSaved` (not a list refetch) keeps
 	// the grid stable so typing never stutters.
-	const autosave = createAutosave({ isDirty: () => dirty, save: saveDirtySections });
+	const autosave = createAutosave({ isDirty: () => dirty && !deleting, save: saveDirtySections });
 
 	/**
 	 * (Re)fetch this blob's class sections.
@@ -303,6 +312,7 @@
 	 * Concerns / future improvements: pending writes are in-memory and remain best effort on unload.
 	 */
 	function persistSections(fid: string) {
+		if (deleting) return Promise.resolve();
 		const seq = loadSeq;
 		// Clone before awaiting: nested list/url values and the live sections can change mid-save.
 		const pending = sections
@@ -360,11 +370,12 @@
 
 	/** Flush pending edits, then run a prev/next navigation. */
 	async function advance(go: (() => void) | undefined) {
-		if (!go) return;
+		if (!go || deleteOpen || deleting) return;
 		if (await autosave.commit()) go();
 	}
 
 	async function handleClose() {
+		if (deleteOpen || deleting) return;
 		if (await autosave.commit()) onclose();
 	}
 
@@ -411,16 +422,6 @@
 		const handler = () => flushLeavingSync(untrack(() => fileId));
 		window.addEventListener('beforeunload', handler);
 		return () => window.removeEventListener('beforeunload', handler);
-	});
-
-	$effect(() => {
-		// Close the full-screen preview on Escape.
-		if (!lightboxOpen) return;
-		function onKey(e: KeyboardEvent) {
-			if (e.key === 'Escape') lightboxOpen = false;
-		}
-		window.addEventListener('keydown', onKey);
-		return () => window.removeEventListener('keydown', onKey);
 	});
 
 	$effect(() => {
@@ -484,6 +485,26 @@
 		await commitRename();
 	}
 
+	async function deleteFromDisk() {
+		if (deleting) return;
+		const id = fileId;
+		deleting = true;
+		deleteError = null;
+		autosave.cancel();
+		try {
+			// Drain existing writes before deletion; no save may recreate class membership afterward.
+			await writeTail.catch(() => {});
+			await apiDeleteFilesFromDisk([id]);
+		} catch (error) {
+			deleteError = error instanceof Error ? error.message : 'Could not delete file';
+			deleting = false;
+			return;
+		}
+		sections = [];
+		deleteOpen = false;
+		onDeleted(id);
+	}
+
 	async function addToClass() {
 		if (!addClassId) return;
 		await apiAddMembers(addClassId, [file.id]);
@@ -536,7 +557,16 @@
 		</span>
 	{/snippet}
 	{#snippet actions()}
-		<MetadataButton id={file.id} filename={file.file_name} onchanged={onStructureChanged} />
+		<MetadataButton
+			id={file.id}
+			filename={file.file_name}
+			onchanged={onStructureChanged}
+			deleteDisabled={renaming || loading || deleting}
+			ondelete={() => {
+				deleteError = null;
+				deleteOpen = true;
+			}}
+		/>
 	{/snippet}
 
 	{#if renameError}
@@ -748,19 +778,33 @@
 	</section>
 </EditorPanelShell>
 
-{#if lightboxOpen && isImage}
-	<!-- Full-screen preview over the whole app; click anywhere (or Esc) to close. -->
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-	<div
-		class="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/80 p-6"
-		role="button"
-		tabindex="-1"
-		onclick={() => (lightboxOpen = false)}
-	>
-		<img
-			src={apiBlobUrl(file.id)}
-			alt={file.file_name}
-			class="max-h-full max-w-full object-contain"
-		/>
-	</div>
-{/if}
+<FilePreviewDialog
+	id={file.id}
+	filename={file.file_name}
+	bind:open={lightboxOpen}
+	showNavigation={false}
+/>
+
+<AlertDialog.Root
+	open={deleteOpen}
+	onOpenChange={(open) => {
+		if (!deleting) deleteOpen = open;
+	}}
+>
+	<AlertDialog.Content>
+		<AlertDialog.Title>Delete file from disk</AlertDialog.Title>
+		<AlertDialog.Description>
+			Permanently delete “{fileName}” from disk and remove it from every class. This cannot be
+			undone.
+		</AlertDialog.Description>
+		{#if deleteError}
+			<p role="alert" class="text-sm text-destructive">{deleteError}</p>
+		{/if}
+		<div class="mt-4 flex justify-end gap-2">
+			<AlertDialog.Cancel disabled={deleting}>Cancel</AlertDialog.Cancel>
+			<Button variant="destructive" disabled={deleting} onclick={deleteFromDisk}>
+				{deleting ? 'Deleting…' : 'Delete'}
+			</Button>
+		</div>
+	</AlertDialog.Content>
+</AlertDialog.Root>

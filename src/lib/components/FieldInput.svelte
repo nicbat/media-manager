@@ -13,6 +13,7 @@
 	import { autogrow, blurSaveOnEnter } from '$lib/actions/autogrow.js';
 	import { fieldSupportsSuggest } from '$lib/core/types.js';
 	import FilePicker from './FilePicker.svelte';
+	import UrlPreview from './UrlPreview.svelte';
 	import RecordPicker from './RecordPicker.svelte';
 	import SuggestInput from './SuggestInput.svelte';
 	import DateField from './DateField.svelte';
@@ -313,6 +314,7 @@
 					<X class="size-4" />
 				</Button>
 			</div>
+			<UrlPreview value={u.url} label={u.display_name} />
 		{/each}
 		<div class="flex items-center gap-2">
 			<Input class="w-32 shrink-0" placeholder="Display name" bind:value={newUrlName} />
@@ -389,6 +391,7 @@
 		/>
 		{@render openLink(url.url)}
 	</div>
+	<UrlPreview value={url.url} label={url.display_name} />
 {:else if def.type === 'file'}
 	<div class="flex w-full flex-col gap-1">
 		<FilePicker

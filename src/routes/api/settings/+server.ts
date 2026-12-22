@@ -12,7 +12,7 @@ import { readMediaSettings, writeMediaSettings } from '$lib/storage/mediaSetting
  */
 
 const PatchSchema = z.object({
-	gridSize: z.enum(['small', 'medium', 'large']).optional(),
+	gridSize: z.enum(['small', 'medium', 'large', 'xlarge']).optional(),
 	autoAdvanceToNextUnlinked: z.boolean().optional(),
 	autoSaveOnAdvance: z.boolean().optional(),
 	railCollapsed: z.boolean().optional(),

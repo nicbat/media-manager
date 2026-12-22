@@ -559,32 +559,6 @@
 		"note": "The schema editor lets the user type a field name verbatim (no forced snake_case); the human label persists · Field identity stays a stable, URL-safe slug under the hood (renames/relabels do not rewrite every record) · Optional: bulk JSON export (Item 3) can resolve keys → labels so exported files read naturally"
 	},
 	{
-		"n": 26,
-		"name": "File-Field UI Overhaul (preview + navigate-to-file)",
-		"status": "ready",
-		"size": "M",
-		"use": 4,
-		"group": "fields",
-		"oq": 0,
-		"prio": "medium",
-		"stale": false,
-		"deps": [],
-		"note": "Larger/expandable preview of the referenced blob (reuse the FileEditorPanel lightbox; support non-image kinds as Items 23/24 land) · A \"go to file\" affordance that opens the referenced blob in the Files hub editor · Applied consistently everywhere FieldInput renders a `file` field (FileEditorPanel, RecordDetailPane, GlobalsEditorPane)"
-	},
-	{
-		"n": 25,
-		"name": "Globals Panel Overhaul (previews + nicer layout)",
-		"status": "ready",
-		"size": "M",
-		"use": 3,
-		"group": "fields",
-		"oq": 0,
-		"prio": "medium",
-		"stale": false,
-		"deps": [],
-		"note": "Rich value previews in the globals editor (image/file thumbnails, url link previews) — overlaps Item 26, design together · Nicer layout (grouped/sectioned fields, spacing) preserving the __field_kinds / __field_meta metadata model · Full parity: any field type/feature the json RecordDetailPane supports still works here"
-	},
-	{
 		"n": 4,
 		"name": "Schema Import/Export",
 		"status": "discussion",
@@ -830,6 +804,28 @@
 			48
 		],
 		"note": "After agreeing the recovery policy, interrupted unsaved drafts can be offered on the next visit without silently replacing newer server edits · Recovery distinguishes workspaces, entities, and confirmed saves and supports explicit discard · Browser tests cover termination, reopening, newer server data, and successful recovery or discard"
+	},
+	{
+		"n": 25,
+		"name": "Globals previews and layout",
+		"status": "shipped",
+		"size": null,
+		"use": 0,
+		"group": "archive",
+		"oq": 0,
+		"stale": false,
+		"note": "Shipped or folded. See the archive in FUTURE_CHANGES.md and the feature registry for actual behavior and remaining scope."
+	},
+	{
+		"n": 26,
+		"name": "File-field previews and navigation",
+		"status": "shipped",
+		"size": null,
+		"use": 0,
+		"group": "archive",
+		"oq": 0,
+		"stale": false,
+		"note": "Shipped or folded. See the archive in FUTURE_CHANGES.md and the feature registry for actual behavior and remaining scope."
 	},
 	{
 		"n": 1,

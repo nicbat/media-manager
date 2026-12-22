@@ -6,7 +6,7 @@
  * linked/unlinked/excluded model (those concepts have no representation here).
  */
 
-export type GridSize = 'small' | 'medium' | 'large';
+export type GridSize = 'small' | 'medium' | 'large' | 'xlarge';
 
 /** A small membership/label badge under a tile (e.g. a class name, or a muted "unclassified"). */
 export interface GridChip {
@@ -98,5 +98,5 @@ export interface GridCallbacks {
 
 /** Min tile column width (px) for each grid size. */
 export function gridColMin(size: GridSize): number {
-	return size === 'small' ? 110 : size === 'large' ? 200 : 140;
+	return { small: 110, medium: 140, large: 200, xlarge: 280 }[size];
 }

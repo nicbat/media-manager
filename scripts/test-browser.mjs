@@ -203,6 +203,114 @@ async function failNextSave(page, pattern, method) {
 
 const scenarios = [
 	[
+		'Graphite follows dark and light appearance without changing the editor layout',
+		async (page) => {
+			await page.emulateMedia({ colorScheme: 'dark' });
+			await page.goto('/files');
+			await page.getByText('sunset.png', { exact: true }).first().waitFor();
+			await poll(
+				async () =>
+					page.evaluate(
+						() =>
+							getComputedStyle(document.documentElement).getPropertyValue('--background').trim() ===
+							'#202121'
+					),
+				'System dark appearance uses Graphite'
+			);
+			await page.getByRole('button', { name: 'App settings', exact: true }).click();
+			await page.getByRole('button', { name: 'Light', exact: true }).click();
+			await page.reload();
+			await poll(
+				async () =>
+					page.evaluate(
+						() => getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)'
+					),
+				'Light appearance persists after reload'
+			);
+		}
+	],
+	[
+		'file reference previews and navigation preserve record values',
+		async (page, root) => {
+			const recordPath = path.join(root, 'records/notes/data.json');
+			const records = await json(recordPath);
+			records.records[0].attachment = file;
+			await writeFile(recordPath, JSON.stringify(records));
+			await page.goto(recordUrl);
+			await page.getByRole('button', { name: 'Preview sunset.png', exact: true }).click();
+			const preview = page.getByRole('dialog', { name: 'sunset.png', exact: true });
+			await preview.waitFor();
+			assert.equal(await preview.getByRole('img', { name: 'sunset.png' }).count(), 1);
+			assert.equal(
+				await preview.getByRole('link', { name: 'Go to file', exact: true }).getAttribute('href'),
+				'/files?file=' + file
+			);
+			assert.equal(
+				await preview.getByRole('link', { name: 'Go to file', exact: true }).getAttribute('target'),
+				'_blank'
+			);
+			await page.keyboard.press('Escape');
+			await preview.waitFor({ state: 'hidden' });
+			assert.equal((await json(recordPath)).records[0].attachment, file);
+			await page.getByRole('button').filter({ hasText: 'sunset.png' }).first().click();
+			const searchResponse = page.waitForResponse(
+				(response) => response.url().includes('/api/files?') && response.url().includes('forest')
+			);
+			await page.getByPlaceholder('Search files…').fill('forest');
+			await searchResponse;
+			await page.keyboard.press('Escape');
+			await page.getByRole('button', { name: 'Preview sunset.png', exact: true }).waitFor();
+
+			await page.goto('/media?type=albums&record=a1b2c3d4-0000-4000-8000-000000000001');
+			// The album's multi-file picker uses the same previews and deep links.
+			await page.getByRole('button', { name: 'Preview sunset.png', exact: true }).click();
+			await preview.waitFor();
+			await page.keyboard.press('Escape');
+
+			await page.goto(`/files?class=images&file=${file}`);
+			await page.getByRole('button', { name: 'Preview notes-sample.txt', exact: true }).click();
+			const document = page.getByRole('dialog', { name: 'notes-sample.txt', exact: true });
+			await document.waitFor();
+			assert.equal(
+				await document
+					.getByRole('link', { name: 'Open original', exact: true })
+					.getAttribute('href'),
+				'/api/files/57ac8e2e-20f8-4a7f-acf4-394e48c6ad75/blob'
+			);
+			await page.keyboard.press('Escape');
+		}
+	],
+	[
+		'Globals shares file and URL previews without changing field metadata',
+		async (page, root) => {
+			const recordPath = path.join(root, 'globals/data.json');
+			const data = await json(recordPath);
+			const record = data.records[0];
+			record.hero = file;
+			record.website = { display_name: 'My site', url: 'https://example.com/about' };
+			record.__field_kinds = JSON.stringify({
+				...JSON.parse(record.__field_kinds),
+				hero: 'file',
+				website: 'url'
+			});
+			await writeFile(recordPath, JSON.stringify(data));
+			await page.goto('/globals');
+			await page.getByRole('button', { name: 'Preview sunset.png', exact: true }).click();
+			const preview = page.getByRole('dialog', { name: 'sunset.png', exact: true });
+			await preview.waitFor();
+			await page.keyboard.press('Escape');
+			const link = page.getByRole('link', { name: 'Open My site', exact: true });
+			await link.waitFor();
+			assert.equal(await link.getAttribute('href'), 'https://example.com/about');
+			assert.equal(await link.getAttribute('target'), '_blank');
+			const persisted = (await json(recordPath)).records[0];
+			assert.equal(persisted.hero, file);
+			assert.equal(persisted.__field_kinds, record.__field_kinds);
+			assert.equal(persisted.__field_meta, record.__field_meta);
+			assert.equal(persisted.__layout, record.__layout);
+		}
+	],
+	[
 		'Files startup issues one catalog request',
 		async (page) => {
 			let lists = 0;
