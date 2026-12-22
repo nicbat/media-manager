@@ -261,30 +261,36 @@ acceptance:
 
 Same treatment as PDFs, for Word docs, with an easy path to PDF (which the app previews + reads metadata from). **Open question (blocks):** converter choice — LibreOffice-headless (heavy, high fidelity) vs. pure-JS (light, lower fidelity) — decide against the npx-package distribution footprint (Item 30). Also depends on Item 21's PDF preview landing.
 
-### 52 · LaTeX support
+### 52 · Edit and preview `.tex` files
 
 ```yaml
-status: discussion
-size: M
-usefulness: 3
+status: blocked
+size: L
+usefulness: 4
 priority: medium
 files:
   [
-    'src/lib/reader/posts.ts',
-    'src/lib/components/posts/PostBodyEditor.svelte',
-    'src/lib/components/posts/tiptap/serialize.ts',
-    'src/lib/components/FileEditorPanel.svelte'
+    'src/lib/components/FileEditorPanel.svelte',
+    'src/lib/components/PdfEmbed.svelte',
+    'src/lib/storage/classRepo.ts',
+    'src/routes/api/files/[id]/blob/+server.ts',
+    'bin/media-manager.js'
   ]
 depends_on: []
-open_questions: 2
+open_questions: 1
 acceptance:
-  - 'The agreed scope renders the same in the editor and in reader output, and round-trips through Markdown without changing the source'
-  - 'Invalid LaTeX shows a readable error in place and never blocks saving'
+  - 'A .tex blob opens in a source editor with highlighting; saves are atomic and a save based on an outdated copy is refused rather than overwriting it'
+  - 'Compile shows the PDF beside the source; a failed compile keeps the last good PDF and shows the error with its line number'
+  - 'The output can be linked to an existing PDF blob, and publishing replaces its bytes while keeping its id and filename'
+  - 'Compilation is explicit, time-limited, runs in a temporary folder with shell escape disabled, and never blocks saving'
+  - 'Without a LaTeX engine, editing still works and the UI and `media-manager doctor` say what to install'
 ```
 
-Requested 2026-12-21. "LaTeX" could mean two different features, so scope comes first.
+**Scope decided 2026-12-21:** preview and quick edits of `.tex` files, driven by a LaTeX-built resume. Math inside Posts is not part of this item. Can ship in two steps: source editing first (no new system dependency; the same editor suits `.txt` and `.md` blobs), then compile and preview, reusing `PdfEmbed`.
 
-**Open questions:** (1) scope: math inside Posts (`$…$` and `$$…$$`), previewing and editing `.tex` files as blobs, or both. Recommendation: math in Posts first, because compiling `.tex` needs a TeX installation or a large WASM engine. (2) Math renderer: KaTeX (fast, renders to HTML at build time, but host sites must ship its CSS and fonts) or MathJax (wider coverage, heavier).
+Linking the output matters because the host site already serves the resume as a PDF blob: publishing over the same id updates the site without touching any reference.
+
+**Engineering question:** which engine? The published resume was built with pdfTeX (TeX Live 2024). [Tectonic](https://tectonic-typesetting.github.io/) is a small single binary that downloads packages as needed, but it is XeTeX-based, so templates using pdfTeX-only commands can fail or shift layout. `latexmk` with TeX Live matches the original output but is a far larger install. Test the real source with both before choosing; the engine stays an optional system tool, never an npm dependency.
 
 ## Cluster: Grid & display
 
