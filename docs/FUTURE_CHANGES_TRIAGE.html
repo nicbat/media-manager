@@ -411,7 +411,7 @@
 		<header class="top">
 			<h1><span class="pink">Future Changes</span> — Triage Board</h1>
 			<p class="sub">
-				Generated mirror of <code>docs/FUTURE_CHANGES.md</code> · 52 items classified by status,
+				Generated mirror of <code>docs/FUTURE_CHANGES.md</code> · 53 items classified by status,
 				size, cluster, and open-question load · reviewed 2026-10-08 · regenerate with
 				<code>node scripts/check-plans.mjs --write</code>
 			</p>
@@ -588,16 +588,16 @@
 	},
 	{
 		"n": 21,
-		"name": "Full PDF Preview",
+		"name": "PDF first-page thumbnails (inline preview shipped)",
 		"status": "blocked",
 		"size": "M",
-		"use": 3,
+		"use": 2,
 		"group": "kinds",
 		"oq": 1,
 		"prio": "low",
 		"stale": false,
 		"deps": [],
-		"note": "Render PDFs inline via native browser embed (<iframe>/<embed>, no new deps) in FileEditorPanel, replacing the icon placeholder · Generate/serve first-page PDF thumbnails so the Files grid shows a preview instead of the icon"
+		"note": "Generate/serve first-page PDF thumbnails so the Files grid shows a preview instead of the icon"
 	},
 	{
 		"n": 24,
@@ -613,6 +613,19 @@
 			21
 		],
 		"note": "Recognize .docx/.doc; read basic metadata (title, author, word count) via exiftool · A per-file \"Convert to PDF\" action that writes + registers a new PDF blob, optionally linking back to the source · Once converted, the existing PDF preview/metadata path (Item 21) applies"
+	},
+	{
+		"n": 52,
+		"name": "LaTeX support",
+		"status": "discussion",
+		"size": "M",
+		"use": 3,
+		"group": "kinds",
+		"oq": 2,
+		"prio": "medium",
+		"stale": false,
+		"deps": [],
+		"note": "The agreed scope renders the same in the editor and in reader output, and round-trips through Markdown without changing the source · Invalid LaTeX shows a readable error in place and never blocks saving"
 	},
 	{
 		"n": 40,
@@ -793,17 +806,17 @@
 	{
 		"n": 51,
 		"name": "Durable recovery for drafts interrupted by browser termination",
-		"status": "discussion",
+		"status": "ready",
 		"size": "M",
-		"use": 5,
+		"use": 2,
 		"group": "reliability",
-		"oq": 2,
-		"prio": "high",
+		"oq": 0,
+		"prio": "low",
 		"stale": false,
 		"deps": [
 			48
 		],
-		"note": "After agreeing the recovery policy, interrupted unsaved drafts can be offered on the next visit without silently replacing newer server edits · Recovery distinguishes workspaces, entities, and confirmed saves and supports explicit discard · Browser tests cover termination, reopening, newer server data, and successful recovery or discard"
+		"note": "An unsaved draft is kept in browser storage, scoped to workspace and entity, and removed as soon as the save is confirmed or the user discards it · Drafts expire after 7 days and total storage is capped, with expired and oldest drafts evicted first · On the next visit the user is always asked before restoring; if the saved version is newer, both versions are shown · Browser tests cover termination, reopening, newer server data, successful recovery, discard and expiry"
 	},
 	{
 		"n": 25,

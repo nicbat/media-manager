@@ -31,10 +31,11 @@ export interface AutosaveController {
  *
  * Cadence (Item: autosave rework). Saving is driven by **intent**, not by every keystroke: the host
  * calls {@link AutosaveController.commit} on field blur, discrete changes, Enter, prev/next, and close.
- * This controller adds only a slow `safetyDelay` (default **3s**) idle fallback that fires while
- * `isDirty()` stays true — it exists solely to catch someone typing in a long textarea without ever
- * blurring. Because a save almost never lands mid-keystroke anymore, the host can patch its edited row
- * in place without the value being clobbered.
+ * This controller adds only a slow `safetyDelay` (default **3s**) fallback, for someone typing at
+ * length without ever blurring. It is a **maximum wait, not a keystroke debounce**: hosts pass a boolean
+ * `$derived` dirty flag, which stays `true` between keystrokes, so the timer runs from the first unsaved
+ * edit and re-arms after each save. Continuous typing is therefore written roughly every `safetyDelay`,
+ * and a save can land mid-keystroke: hosts must send immutable snapshots and patch rows in place.
  *
  * The `save()` routine is wrapped in {@link untrack} so reading/writing `$state` inside it never
  * adds incidental dependencies to the safety effect. Dirty state and the in-flight flag re-arm
@@ -46,7 +47,7 @@ export interface AutosaveController {
  *   baseline, and notify the host (`onchanged`/`onSaved`). It must **throw** on failure — this
  *   controller turns a throw into `status='error'` + a toast. It must **not** touch `saving`/`status`
  *   (the controller owns them).
- * @param opts.safetyDelay - Idle-fallback debounce in ms (default 3000). Pass 0 to disable it entirely
+ * @param opts.safetyDelay - Longest an edit waits for a save, in ms (default 3000). Pass 0 to disable it entirely
  *   (pure intent-driven saving).
  * @param opts.errorMessage - Toast shown when `save()` throws (default "Failed to save").
  *
@@ -93,7 +94,7 @@ export function createAutosave(opts: {
 		}
 	}
 
-	// Idle safety-net only: while dirty, (re)arm a slow timer that flushes if the user never blurs.
+	// Safety net: flush at most `safetyDelay` after the form becomes dirty, even while typing continues.
 	$effect(() => {
 		// Re-arm after an in-flight save settles even if dirty stayed true throughout it.
 		// Otherwise a blur that cancels the timer while saving can strand newer keystrokes.

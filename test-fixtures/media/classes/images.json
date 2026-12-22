@@ -125,6 +125,86 @@
 				"url": ""
 			},
 			"album": "a1b2c3d4-0000-4000-8000-000000000001"
+		},
+		"f1c70000-0000-4000-8000-000000000001": {
+			"id": "f1c70000-0000-4000-8000-000000000001",
+			"caption": "Alpine lake at first light",
+			"rating": 5,
+			"favorite": true,
+			"category": "nature",
+			"tags": [
+				"blue",
+				"mountain"
+			],
+			"source": {
+				"display_name": "",
+				"url": ""
+			},
+			"date_taken": "2025-08-14"
+		},
+		"f1c70000-0000-4000-8000-000000000002": {
+			"id": "f1c70000-0000-4000-8000-000000000002",
+			"caption": "Desert dunes, portrait",
+			"rating": 4,
+			"favorite": false,
+			"category": "nature",
+			"tags": [
+				"warm",
+				"desert"
+			],
+			"source": {
+				"display_name": "",
+				"url": ""
+			},
+			"date_taken": "2025-03-02"
+		},
+		"f1c70000-0000-4000-8000-000000000003": {
+			"id": "f1c70000-0000-4000-8000-000000000003",
+			"caption": "A deliberately long caption for a very wide coastal panorama, so tiles, the editor title and pickers all have to truncate or wrap it without breaking the layout",
+			"rating": 3,
+			"favorite": false,
+			"category": "nature",
+			"tags": [
+				"blue",
+				"water",
+				"panorama"
+			],
+			"source": {
+				"display_name": "",
+				"url": ""
+			},
+			"date_taken": "2024-11-30"
+		},
+		"f1c70000-0000-4000-8000-000000000004": {
+			"id": "f1c70000-0000-4000-8000-000000000004",
+			"caption": "Night study",
+			"rating": 2,
+			"favorite": false,
+			"category": "abstract",
+			"tags": [
+				"dark"
+			],
+			"source": {
+				"display_name": "",
+				"url": ""
+			},
+			"date_taken": "2026-01-01"
+		},
+		"f1c70000-0000-4000-8000-000000000005": {
+			"id": "f1c70000-0000-4000-8000-000000000005"
+		},
+		"f1c70000-0000-4000-8000-000000000007": {
+			"id": "f1c70000-0000-4000-8000-000000000007",
+			"caption": "Vector diagram",
+			"rating": 1,
+			"favorite": false,
+			"category": "abstract",
+			"tags": [],
+			"source": {
+				"display_name": "",
+				"url": ""
+			},
+			"date_taken": ""
 		}
 	}
 }

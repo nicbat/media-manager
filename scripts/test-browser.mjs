@@ -311,6 +311,141 @@ const scenarios = [
 		}
 	],
 	[
+		'PDFs preview inline in the file panel, expanded dialog and record references',
+		async (page, root) => {
+			const pdf = 'f1c70000-0000-4000-8000-000000000008';
+			await page.goto(`/files?class=documents&file=${pdf}`);
+			const inline = page.locator('aside object[type="application/pdf"]');
+			await inline.waitFor();
+			const src = (await inline.getAttribute('data')).split('#')[0];
+			assert.equal(src, `/api/files/${pdf}/blob`);
+			const response = await page.request.get(src);
+			assert.equal(response.headers()['content-type'], 'application/pdf');
+			assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
+			await page.getByRole('button', { name: 'Expand PDF', exact: true }).click();
+			const dialog = page.getByRole('dialog', { name: 'field-guide.pdf', exact: true });
+			await dialog.locator('object[type="application/pdf"]').waitFor();
+			await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+			await dialog.waitFor({ state: 'hidden' });
+
+			const recordPath = path.join(root, 'records/notes/data.json');
+			const records = await json(recordPath);
+			records.records[0].attachment = pdf;
+			await writeFile(recordPath, JSON.stringify(records));
+			await page.goto(recordUrl);
+			await page.getByRole('button', { name: 'Preview field-guide.pdf', exact: true }).click();
+			await dialog.locator('object[type="application/pdf"]').waitFor();
+		}
+	],
+	[
+		'deleting from the info popup can be cancelled, survives a failure, then removes the file',
+		async (page, root) => {
+			const blob = path.join(root, 'media/files/sunset.png');
+			await page.goto(`/files?class=images&file=${file}`);
+			const ask = async () => {
+				await page.getByTitle(/^Metadata/).click();
+				await page.getByRole('button', { name: 'Delete from disk', exact: true }).click();
+			};
+			const confirm = page.getByRole('alertdialog', { name: 'Delete file from disk' });
+			await ask();
+			await confirm.getByRole('button', { name: 'Cancel', exact: true }).click();
+			await confirm.waitFor({ state: 'hidden' });
+			assert.ok((await readFile(blob)).length, 'Cancel keeps the file');
+
+			await failNextSave(page, '**/api/files/delete', 'POST');
+			await ask();
+			const remove = confirm.getByRole('button', { name: 'Delete', exact: true });
+			await remove.click();
+			await confirm.getByRole('alert').waitFor();
+			assert.ok((await readFile(blob)).length, 'A failed delete keeps the file');
+			await remove.click();
+			await confirm.waitFor({ state: 'hidden' });
+			await assert.rejects(readFile(blob), { code: 'ENOENT' });
+			assert.equal((await json(path.join(root, 'media/manifest.json'))).files[file], undefined);
+			assert.equal(
+				(await json(path.join(root, 'media/classes/images.json'))).records[file],
+				undefined
+			);
+			await poll(
+				async () => (await page.getByLabel('File name', { exact: true }).count()) === 0,
+				'The panel closes after deletion'
+			);
+		}
+	],
+	[
+		'Extra large tiles widen the grid and persist across reload',
+		async (page, root) => {
+			const width = async () =>
+				(await page.locator('img[src*="/blob"]').first().boundingBox())?.width ?? 0;
+			await page.goto('/files');
+			await page.locator('img[src*="/blob"]').first().waitFor();
+			const before = await width();
+			await page.getByRole('button', { name: 'medium', exact: true }).click();
+			await page.getByRole('option', { name: 'Extra large', exact: true }).click();
+			await poll(async () => (await width()) > before * 1.3, 'Tiles become wider');
+			await poll(
+				async () => (await json(path.join(root, 'settings.json'))).gridSize === 'xlarge',
+				'The size reaches disk'
+			);
+			await page.reload();
+			await page.getByRole('button', { name: 'Extra large', exact: true }).waitFor();
+			await poll(async () => (await width()) > before * 1.3, 'The size survives reload');
+		}
+	],
+	[
+		'continuous typing is saved to disk without a pause, blur or lost focus',
+		async (page, root) => {
+			const noteBody = async () =>
+				(await json(path.join(root, 'records/notes/data.json'))).records.find((r) => r.id === first)
+					.body;
+			const caption = async () =>
+				(await json(path.join(root, 'media/classes/images.json'))).records[file].caption;
+			const siteTitle = async () =>
+				(await json(path.join(root, 'globals/data.json'))).records[0].site_title;
+			const post = () => readFile(path.join(root, 'posts/words/tidepooling.md'), 'utf8');
+			const cases = [
+				[recordUrl, () => page.locator('#body'), noteBody],
+				[
+					`/files?class=images&file=${file}`,
+					() =>
+						page
+							.locator('aside')
+							.last()
+							.locator('div.space-y-0\\.5')
+							.filter({ has: page.getByText('caption', { exact: true }) })
+							.locator('input, textarea'),
+					caption
+				],
+				['/globals', () => globalField(page, 'site_title'), siteTitle],
+				[
+					'/posts?collection=words&post=tidepooling',
+					() => page.locator('.tiptap[contenteditable="true"]'),
+					post
+				]
+			];
+			for (const [url, locate, stored] of cases) {
+				await page.goto(url);
+				const field = locate();
+				await field.waitFor();
+				await field.fill('');
+				await field.focus();
+				// Keystrokes are 60ms apart, so an idle debounce alone could never fire in here.
+				const deadline = Date.now() + 8_000;
+				let typed = '';
+				let savedWhileTyping = false;
+				while (!savedWhileTyping && Date.now() < deadline) {
+					await page.keyboard.type('word', { delay: 60 });
+					typed += 'word';
+					savedWhileTyping = (await stored()).includes('wordword');
+				}
+				assert.ok(savedWhileTyping, `${url} must save during continuous typing`);
+				await page.keyboard.type('end');
+				typed += 'end';
+				await poll(async () => (await stored()).includes(typed), `${url} keeps every keystroke`);
+			}
+		}
+	],
+	[
 		'Files startup issues one catalog request',
 		async (page) => {
 			let lists = 0;

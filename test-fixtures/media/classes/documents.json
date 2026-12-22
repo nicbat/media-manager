@@ -1,6 +1,10 @@
 {
 	"schema": {
-		"description": { "type": "string", "removable": true, "defaultValue": "" }
+		"description": {
+			"type": "string",
+			"removable": true,
+			"defaultValue": ""
+		}
 	},
 	"config": {
 		"displayName": "Documents",
@@ -11,6 +15,10 @@
 		"57ac8e2e-20f8-4a7f-acf4-394e48c6ad75": {
 			"id": "57ac8e2e-20f8-4a7f-acf4-394e48c6ad75",
 			"description": "A linked non-image file, now a member of the Documents class."
+		},
+		"f1c70000-0000-4000-8000-000000000008": {
+			"id": "f1c70000-0000-4000-8000-000000000008",
+			"description": "Two-page sample PDF for the inline preview."
 		}
 	}
 }
