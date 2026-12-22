@@ -43,13 +43,14 @@
 	import FieldInput from './FieldInput.svelte';
 	import MetadataButton from './MetadataButton.svelte';
 	import FilePreviewDialog from './FilePreviewDialog.svelte';
+	import PdfEmbed from './PdfEmbed.svelte';
 	import EditorPanelShell from './EditorPanelShell.svelte';
 	import { createAutosave } from '$lib/actions/autosave.svelte.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import * as Select from '$lib/components/ui/select/index.js';
-	import { FileText, Loader2, Check, ChevronDown, ChevronRight } from 'lucide-svelte';
+	import { Expand, FileText, Loader2, Check, ChevronDown, ChevronRight } from 'lucide-svelte';
 	import type { ClassSummary, FileItem, ClassConfig } from '$lib/core/types.js';
 
 	/** One editable class section: schema/config plus the blob's (always-present) record. */
@@ -605,21 +606,20 @@
 				class="max-h-48 w-full rounded object-contain"
 			/>
 		</button>
+	{:else if isPdfFile}
+		<div class="mb-3">
+			<PdfEmbed id={file.id} filename={file.file_name} compact class="h-80" />
+			<div class="mt-1 flex justify-end">
+				<Button variant="ghost" size="sm" onclick={() => (lightboxOpen = true)}>
+					<Expand class="size-4" /> Expand PDF
+				</Button>
+			</div>
+		</div>
 	{:else}
 		<div
-			class="mb-3 flex flex-col items-center justify-center gap-2 rounded border border-dashed py-8 text-muted-foreground"
+			class="mb-3 flex items-center justify-center rounded border border-dashed py-8 text-muted-foreground"
 		>
 			<FileText class="h-10 w-10" />
-			{#if isPdfFile}
-				<a
-					href={apiBlobUrl(file.id)}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="text-sm text-primary hover:underline"
-				>
-					Open PDF in new tab
-				</a>
-			{/if}
 		</div>
 	{/if}
 

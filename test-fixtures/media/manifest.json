@@ -1,59 +1,149 @@
 {
-  "version": 2,
-  "files": {
-    "bad5de29-3471-4072-8229-af28c4ae446b": {
-      "file_name": "sunset.png",
-      "classes": [
-        "images"
-      ],
-      "missing": false,
-      "created_at": "2026-06-12T00:38:45.400Z",
-      "width": 32,
-      "height": 32
-    },
-    "0880c3c5-46dd-4e02-8e11-b0f6634142aa": {
-      "file_name": "forest.png",
-      "classes": [
-        "images"
-      ],
-      "missing": false,
-      "created_at": "2026-06-12T00:38:45.399Z",
-      "width": 32,
-      "height": 32
-    },
-    "e3c2cf9d-d01d-480c-b0e4-d1843a7d9dc3": {
-      "file_name": "ocean.png",
-      "classes": [
-        "images"
-      ],
-      "missing": false,
-      "created_at": "2026-06-12T00:38:45.400Z",
-      "width": 32,
-      "height": 32
-    },
-    "57ac8e2e-20f8-4a7f-acf4-394e48c6ad75": {
-      "file_name": "notes-sample.txt",
-      "classes": [
-        "documents"
-      ],
-      "missing": false,
-      "created_at": "2026-06-12T00:38:45.400Z"
-    },
-    "9f1c7e84-2b6a-4d3f-9a1e-7c5b0d2e6f10": {
-      "file_name": "rotated.jpg",
-      "classes": [],
-      "missing": false,
-      "created_at": "2026-06-12T00:38:45.401Z",
-      "width": 1200,
-      "height": 800
-    },
-    "3b8d1a52-6c4e-4f90-b2a7-1e9d05c4f7a3": {
-      "file_name": "mislabeled.jpg",
-      "classes": [],
-      "missing": false,
-      "created_at": "2026-06-12T00:38:45.402Z",
-      "width": 32,
-      "height": 32
-    }
-  }
+	"version": 2,
+	"files": {
+		"bad5de29-3471-4072-8229-af28c4ae446b": {
+			"file_name": "sunset.png",
+			"classes": [
+				"images"
+			],
+			"missing": false,
+			"created_at": "2026-06-12T00:38:45.400Z",
+			"width": 32,
+			"height": 32
+		},
+		"0880c3c5-46dd-4e02-8e11-b0f6634142aa": {
+			"file_name": "forest.png",
+			"classes": [
+				"images"
+			],
+			"missing": false,
+			"created_at": "2026-06-12T00:38:45.399Z",
+			"width": 32,
+			"height": 32
+		},
+		"e3c2cf9d-d01d-480c-b0e4-d1843a7d9dc3": {
+			"file_name": "ocean.png",
+			"classes": [
+				"images"
+			],
+			"missing": false,
+			"created_at": "2026-06-12T00:38:45.400Z",
+			"width": 32,
+			"height": 32
+		},
+		"57ac8e2e-20f8-4a7f-acf4-394e48c6ad75": {
+			"file_name": "notes-sample.txt",
+			"classes": [
+				"documents"
+			],
+			"missing": false,
+			"created_at": "2026-06-12T00:38:45.400Z"
+		},
+		"9f1c7e84-2b6a-4d3f-9a1e-7c5b0d2e6f10": {
+			"file_name": "rotated.jpg",
+			"classes": [],
+			"missing": false,
+			"created_at": "2026-06-12T00:38:45.401Z",
+			"width": 1200,
+			"height": 800
+		},
+		"3b8d1a52-6c4e-4f90-b2a7-1e9d05c4f7a3": {
+			"file_name": "mislabeled.jpg",
+			"classes": [],
+			"missing": false,
+			"created_at": "2026-06-12T00:38:45.402Z",
+			"width": 32,
+			"height": 32
+		},
+		"f1c70000-0000-4000-8000-000000000001": {
+			"file_name": "alpine-lake.jpg",
+			"classes": [
+				"images"
+			],
+			"missing": false,
+			"created_at": "2026-07-01T12:00:00.000Z",
+			"width": 1600,
+			"height": 1067
+		},
+		"f1c70000-0000-4000-8000-000000000002": {
+			"file_name": "desert-portrait.jpg",
+			"classes": [
+				"images"
+			],
+			"missing": false,
+			"created_at": "2026-07-02T12:00:00.000Z",
+			"width": 1067,
+			"height": 1600
+		},
+		"f1c70000-0000-4000-8000-000000000003": {
+			"file_name": "coast-panorama.jpg",
+			"classes": [
+				"images"
+			],
+			"missing": false,
+			"created_at": "2026-07-03T12:00:00.000Z",
+			"width": 2400,
+			"height": 700
+		},
+		"f1c70000-0000-4000-8000-000000000004": {
+			"file_name": "night-square.jpg",
+			"classes": [
+				"images"
+			],
+			"missing": false,
+			"created_at": "2026-07-04T12:00:00.000Z",
+			"width": 1200,
+			"height": 1200
+		},
+		"f1c70000-0000-4000-8000-000000000005": {
+			"file_name": "tall-canyon.webp",
+			"classes": [
+				"images"
+			],
+			"missing": false,
+			"created_at": "2026-07-05T12:00:00.000Z",
+			"width": 700,
+			"height": 2100
+		},
+		"f1c70000-0000-4000-8000-000000000006": {
+			"file_name": "café ünïcode — spring.jpg",
+			"classes": [],
+			"missing": false,
+			"created_at": "2026-07-06T12:00:00.000Z",
+			"width": 1400,
+			"height": 933
+		},
+		"f1c70000-0000-4000-8000-000000000007": {
+			"file_name": "diagram.svg",
+			"classes": [
+				"images"
+			],
+			"missing": false,
+			"created_at": "2026-07-07T12:00:00.000Z",
+			"width": 640,
+			"height": 480
+		},
+		"f1c70000-0000-4000-8000-000000000008": {
+			"file_name": "field-guide.pdf",
+			"classes": [
+				"documents"
+			],
+			"missing": false,
+			"created_at": "2026-07-08T12:00:00.000Z"
+		},
+		"f1c70000-0000-4000-8000-000000000009": {
+			"file_name": "loop.gif",
+			"classes": [],
+			"missing": false,
+			"created_at": "2026-07-09T12:00:00.000Z",
+			"width": 160,
+			"height": 120
+		},
+		"f1c70000-0000-4000-8000-000000000010": {
+			"file_name": "clip.mp4",
+			"classes": [],
+			"missing": false,
+			"created_at": "2026-07-10T12:00:00.000Z"
+		}
+	}
 }

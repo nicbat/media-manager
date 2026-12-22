@@ -28,7 +28,7 @@ acceptance: # what "done" looks like — the agent's definition of success
 
 - **npx-package vision:** 42 · 43 · 44 · 7
 - **Data model & fields:** 38 · 4
-- **Media kinds & preview:** 23 · 21 · 24
+- **Media kinds & preview:** 23 · 21 · 24 · 52
 - **Grid & display:** 40
 - **Asset pipeline & deps:** 47 · 39
 - **Bulk & schema utilities:** 3 · 5
@@ -220,24 +220,28 @@ The Files grid and [`FileEditorPanel.svelte`](../src/lib/components/FileEditorPa
 
 **Engineering question:** how is the video decoder/ffmpeg provisioned across supported installs? The sharp image pipeline exists, but does not decode video. Validate poster generation and seeking with real media before marking this ready.
 
-### 21 · Full PDF Preview
+### 21 · PDF first-page thumbnails (inline preview shipped)
 
 ```yaml
 status: blocked
 size: M
-usefulness: 3
+usefulness: 2
 priority: low
-files: ['src/lib/components/FileEditorPanel.svelte', 'src/lib/core/images.ts']
+files:
+  [
+    'src/lib/server/compression/generate.ts',
+    'src/lib/components/data-grid/DataGrid.svelte',
+    'src/lib/components/PdfEmbed.svelte'
+  ]
 depends_on: []
 open_questions: 1
 acceptance:
-  - 'Render PDFs inline via native browser embed (<iframe>/<embed>, no new deps) in FileEditorPanel, replacing the icon placeholder'
   - 'Generate/serve first-page PDF thumbnails so the Files grid shows a preview instead of the icon'
 ```
 
-PDFs are stored, served as `application/pdf`, and read for document metadata already (see the `MetadataButton` "Document Information" section). Only the inline preview + first-page thumbnail remain — a solid scan/browse win.
+> ✅ **Inline preview shipped 2026-12-21.** The Files editor panel and the shared `FilePreviewDialog` embed the browser's own PDF viewer through [`PdfEmbed.svelte`](../src/lib/components/PdfEmbed.svelte), with no new dependency. Only the grid thumbnail remains.
 
-**Engineering question:** choose and validate a first-page thumbnail renderer and its installation footprint. A native browser embed handles the detail preview, but does not generate a reusable grid thumbnail.
+**Engineering question:** choose and validate a first-page thumbnail renderer and its installation footprint. The browser embed does not produce a reusable image.
 
 ### 24 · DOCX Media Support (+ convert-to-PDF)
 
@@ -256,6 +260,46 @@ acceptance:
 ```
 
 Same treatment as PDFs, for Word docs, with an easy path to PDF (which the app previews + reads metadata from). **Open question (blocks):** converter choice — LibreOffice-headless (heavy, high fidelity) vs. pure-JS (light, lower fidelity) — decide against the npx-package distribution footprint (Item 30). Also depends on Item 21's PDF preview landing.
+
+### 52 · Edit and preview `.tex` files
+
+```yaml
+status: discussion
+size: M
+usefulness: 2
+priority: low
+files:
+  [
+    'src/lib/components/FileEditorPanel.svelte',
+    'src/lib/components/PdfEmbed.svelte',
+    'src/lib/storage/classRepo.ts',
+    'src/routes/api/files/[id]/blob/+server.ts',
+    'bin/media-manager.js'
+  ]
+depends_on: []
+open_questions: 1
+acceptance:
+  - 'A .tex blob opens in a source editor with highlighting; saves are atomic and a save based on an outdated copy is refused rather than overwriting it'
+  - 'Compile shows the PDF beside the source; a failed compile keeps the last good PDF and shows the error with its line number'
+  - 'The output can be linked to an existing PDF blob, and publishing replaces its bytes while keeping its id and filename'
+  - 'Compilation is explicit, time-limited, runs in a temporary folder with shell escape disabled, and never blocks saving'
+  - 'Without a LaTeX engine, editing still works and the UI and `media-manager doctor` say what to install'
+```
+
+**Deferred by the user on 2026-12-21:** interesting later, not now. Scope when picked up: **single-file** documents only, for a small group using one resume template ([Jake Gutierrez's](https://github.com/jakegut/resume), usually edited in Overleaf). Multi-file projects and math inside Posts are out of scope. It can ship in two steps: source editing first (no system dependency), then compile and preview, reusing `PdfEmbed`. Publishing over an existing PDF blob keeps its id, so a host site's link to the resume still works.
+
+**Tested 2026-12-21 with Tectonic 0.17.0:** the template fails as written, because `\input{glyphtounicode}` is pdfTeX-only. It compiles after three edits, to one page with matching horizontal positions, about a point of vertical drift, and Latin Modern in place of Computer Modern:
+
+```latex
+\usepackage{iftex}
+\ifPDFTeX\input{glyphtounicode}\fi
+\renewcommand{\textit}[1]{{\fontencoding{T1}\fontfamily{ptm}\itshape #1}}
+\ifPDFTeX\pdfgentounicode=1\fi
+```
+
+Do not fix the italics by loading `fontenc` for the whole document: copied text then contains single-character `ﬁ` ligatures, which can confuse applicant-tracking systems. The first run downloads about 38 MB of packages; later runs take a few seconds.
+
+**Leaning:** prefer an installed pdfTeX, since Overleaf defaults to pdfLaTeX, and fall back to Tectonic. Never rewrite the user's source automatically. **Open question:** does the unmodified template build with a small TeX install such as TinyTeX, and which extra packages does it need? Not tested yet.
 
 ## Cluster: Grid & display
 
@@ -591,15 +635,15 @@ acceptance:
   - 'Record which migration/cutover steps actually ran, and leave unfinished host work in that repo'
 ```
 
-**Open question:** which host checkout/environment is the acceptance target? This repository cannot certify nicb.at content migration or deployed asset URLs. Item 14 and Item 45 remain shipped for media-manager itself.
+**Observed 2026-12-21:** nicb.at already holds its content in this format (118 files, 36 records, 9 posts) in static-assets mode. A PR in that repo moves it from v0.5.0 to v0.6.2 with a resized photo preset. **Open question:** does the deployed site serve everything correctly after that merges? This repository cannot certify deployed asset URLs. Item 14 and Item 45 remain shipped for media-manager itself.
 
 ### 51 · Durable recovery for drafts interrupted by browser termination
 
 ```yaml
-status: discussion
+status: ready
 size: M
-usefulness: 5
-priority: high
+usefulness: 2
+priority: low
 files:
   [
     'src/lib/actions/autosave.svelte.ts',
@@ -609,14 +653,15 @@ files:
     'src/lib/components/PostsEditorPane.svelte'
   ]
 depends_on: [48]
-open_questions: 2
+open_questions: 0
 acceptance:
-  - 'After agreeing the recovery policy, interrupted unsaved drafts can be offered on the next visit without silently replacing newer server edits'
-  - 'Recovery distinguishes workspaces, entities, and confirmed saves and supports explicit discard'
-  - 'Browser tests cover termination, reopening, newer server data, and successful recovery or discard'
+  - 'An unsaved draft is kept in browser storage, scoped to workspace and entity, and removed as soon as the save is confirmed or the user discards it'
+  - 'Drafts expire after 7 days and total storage is capped, with expired and oldest drafts evicted first'
+  - 'On the next visit the user is always asked before restoring; if the saved version is newer, both versions are shown'
+  - 'Browser tests cover termination, reopening, newer server data, successful recovery, discard and expiry'
 ```
 
-**Explicitly deferred by the user on 2026-10-28.** Current leave/unload flushes are best effort and do not guarantee persistence after tab/process termination. Two decisions remain: where/how long to retain workspace-scoped drafts, and how to present conflicts with newer server content. Do not promote this to ready or implement automatic restore without resolving those policies.
+**Policy agreed 2026-12-21** (7 days, always ask, cleared from the browser, small footprint). **Priority lowered the same day:** measurement showed all four editors already save during continuous typing, about every 3 seconds, so a crash normally loses only the last few seconds. A browser scenario now locks that in. What this item would still add is protection when saves cannot reach the server at all, for example when the CLI was stopped while a tab stayed open.
 
 ---
 

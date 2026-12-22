@@ -4,7 +4,7 @@
 **Audience:** Humans and agents working in this repo.  
 **Companion:** User-facing setup, data layout, and how to run the built app live in [`README.md`](../README.md). The deferred-work backlog lives in [`FUTURE_CHANGES.md`](FUTURE_CHANGES.md) (the old `tasks.md` has been consolidated there).
 
-**Last reviewed:** 2026-11-07 (release candidate: Graphite appearance, richer shared field previews, file deletion and Extra large tiles)
+**Last reviewed:** 2026-12-21 (inline PDF preview, continuous-typing autosave coverage, richer test fixtures)
 
 ---
 
@@ -61,7 +61,11 @@
 
 The **Graphite** palette uses neutral white/gray surfaces in light mode and charcoal surfaces in dark mode, with the existing Light / Dark / System preference. Shared buttons, inputs and select triggers have flatter styling and tighter corners; focus rings remain visible. Layout and navigation stay as they were.
 
-**Items 26 and 25:** file fields across Files, Records, Globals and post frontmatter use larger thumbnails, a shared `FilePreviewDialog` (also used by the Files editor), and **Go to file** links that open `/files?file=<id>` in a new tab so the originating draft stays open. Images expand without cropping; other formats offer an original-file link. Single and multiple references retain picker, replace, clear, missing-ref and linked-field behavior. Selected labels remain cached while the picker is searched.
+**Items 26 and 25:** file fields across Files, Records, Globals and post frontmatter use larger thumbnails, a shared `FilePreviewDialog` (also used by the Files editor), and **Go to file** links that open `/files?file=<id>` in a new tab so the originating draft stays open. Images expand without cropping; PDFs open in the browser's own viewer; other formats offer an original-file link. Single and multiple references retain picker, replace, clear, missing-ref and linked-field behavior. Selected labels remain cached while the picker is searched.
+
+**Inline PDF preview (Item 21, first half):** `PdfEmbed.svelte` embeds the browser's PDF viewer in the Files editor panel (compact, with **Expand PDF**) and in `FilePreviewDialog`. It adds no dependency, and browsers without an embedded viewer get an **Open PDF** link. Grid tiles still show the document icon.
+
+**Autosave while typing:** the 3s safety net is a maximum wait, not a keystroke debounce, so Files, Records, Globals and Posts all save during continuous typing. `scripts/test-browser.mjs` covers this for each editor.
 
 URL and URL-list fields share a `UrlPreview` with the user-authored label and hostname. These are local summaries: no remote page metadata is fetched. Globals retains its existing sectioned property-table layout and all field types, with no changes to `__field_kinds`, `__field_meta` or `__layout`. Primary files: `src/app.css`, shared UI primitives, `FilePicker.svelte`, `FilePreviewDialog.svelte`, `FieldInput.svelte`, `UrlPreview.svelte`.
 

@@ -3,7 +3,8 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { FileText, ExternalLink, ArrowUpRight } from 'lucide-svelte';
 	import { apiBlobUrl } from '$lib/api/files.js';
-	import { hasAllowedImageExtension } from '$lib/core/images.js';
+	import { hasAllowedImageExtension, isPdfFilename } from '$lib/core/images.js';
+	import PdfEmbed from './PdfEmbed.svelte';
 
 	/**
 	 * Shared full-size blob preview for file fields and the file editor. Navigation opens a separate
@@ -12,8 +13,8 @@
 	 * @param filename - Real basename, used for image detection and the accessible dialog title.
 	 * @param open - Controlled dialog visibility, including Escape and focus restoration.
 	 * @param showNavigation - Offer the Files hub link when previewing a reference.
-	 * Concerns / future improvements: non-image files open through their original blob URL; video
-	 * playback and reusable PDF thumbnails remain separate roadmap items.
+	 * Concerns / future improvements: PDFs embed the browser's viewer; other non-image files open
+	 * through their original blob URL. Video playback and PDF thumbnails remain separate roadmap items.
 	 */
 	let {
 		id,
@@ -35,6 +36,8 @@
 		>
 		{#if hasAllowedImageExtension(filename)}
 			<img src={apiBlobUrl(id)} alt={filename} class="max-h-[70vh] w-full rounded object-contain" />
+		{:else if isPdfFilename(filename)}
+			<PdfEmbed {id} {filename} class="h-[70vh]" />
 		{:else}
 			<div class="flex min-h-40 items-center justify-center rounded bg-muted text-muted-foreground">
 				<FileText class="size-14" />

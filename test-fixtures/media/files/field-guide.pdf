@@ -1,0 +1,52 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 7 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>
+endobj
+5 0 obj
+<< /Length 266 >>
+stream
+0.16 0.43 0.59 rg 0 692 612 100 re f 1 g
+BT /F1 28 Tf 54 730 Td (Field Guide Sample) Tj ET
+0 g
+BT /F1 14 Tf 54 640 Td (Page 1 of 2: used to test inline PDF preview.) Tj ET
+BT /F1 14 Tf 54 615 Td (The header band makes a first-page thumbnail easy to recognise.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Length 137 >>
+stream
+BT /F1 22 Tf 54 720 Td (Second page) Tj ET
+BT /F1 14 Tf 54 690 Td (Scrolling to this page proves the viewer is not a static image.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+8 0 obj
+<< /Title (Field Guide Sample) /Author (Media Manager Fixtures) >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000373 00000 n 
+0000000690 00000 n 
+0000000878 00000 n 
+0000000948 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R /Info 8 0 R >>
+startxref
+1030
+%%EOF
