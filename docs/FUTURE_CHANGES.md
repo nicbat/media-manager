@@ -264,10 +264,10 @@ Same treatment as PDFs, for Word docs, with an easy path to PDF (which the app p
 ### 52 · Edit and preview `.tex` files
 
 ```yaml
-status: blocked
-size: L
-usefulness: 4
-priority: medium
+status: discussion
+size: M
+usefulness: 2
+priority: low
 files:
   [
     'src/lib/components/FileEditorPanel.svelte',
@@ -286,11 +286,20 @@ acceptance:
   - 'Without a LaTeX engine, editing still works and the UI and `media-manager doctor` say what to install'
 ```
 
-**Scope decided 2026-12-21:** preview and quick edits of `.tex` files, driven by a LaTeX-built resume. Math inside Posts is not part of this item. Can ship in two steps: source editing first (no new system dependency; the same editor suits `.txt` and `.md` blobs), then compile and preview, reusing `PdfEmbed`.
+**Deferred by the user on 2026-12-21:** interesting later, not now. Scope when picked up: **single-file** documents only, for a small group using one resume template ([Jake Gutierrez's](https://github.com/jakegut/resume), usually edited in Overleaf). Multi-file projects and math inside Posts are out of scope. It can ship in two steps: source editing first (no system dependency), then compile and preview, reusing `PdfEmbed`. Publishing over an existing PDF blob keeps its id, so a host site's link to the resume still works.
 
-Linking the output matters because the host site already serves the resume as a PDF blob: publishing over the same id updates the site without touching any reference.
+**Tested 2026-12-21 with Tectonic 0.17.0:** the template fails as written, because `\input{glyphtounicode}` is pdfTeX-only. It compiles after three edits, to one page with matching horizontal positions, about a point of vertical drift, and Latin Modern in place of Computer Modern:
 
-**Engineering question:** which engine? The published resume was built with pdfTeX (TeX Live 2024). [Tectonic](https://tectonic-typesetting.github.io/) is a small single binary that downloads packages as needed, but it is XeTeX-based, so templates using pdfTeX-only commands can fail or shift layout. `latexmk` with TeX Live matches the original output but is a far larger install. Test the real source with both before choosing; the engine stays an optional system tool, never an npm dependency.
+```latex
+\usepackage{iftex}
+\ifPDFTeX\input{glyphtounicode}\fi
+\renewcommand{\textit}[1]{{\fontencoding{T1}\fontfamily{ptm}\itshape #1}}
+\ifPDFTeX\pdfgentounicode=1\fi
+```
+
+Do not fix the italics by loading `fontenc` for the whole document: copied text then contains single-character `ﬁ` ligatures, which can confuse applicant-tracking systems. The first run downloads about 38 MB of packages; later runs take a few seconds.
+
+**Leaning:** prefer an installed pdfTeX, since Overleaf defaults to pdfLaTeX, and fall back to Tectonic. Never rewrite the user's source automatically. **Open question:** does the unmodified template build with a small TeX install such as TinyTeX, and which extra packages does it need? Not tested yet.
 
 ## Cluster: Grid & display
 

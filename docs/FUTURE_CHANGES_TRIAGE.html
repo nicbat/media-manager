@@ -617,12 +617,12 @@
 	{
 		"n": 52,
 		"name": "Edit and preview `.tex` files",
-		"status": "blocked",
-		"size": "L",
-		"use": 4,
+		"status": "discussion",
+		"size": "M",
+		"use": 2,
 		"group": "kinds",
 		"oq": 1,
-		"prio": "medium",
+		"prio": "low",
 		"stale": false,
 		"deps": [],
 		"note": "A .tex blob opens in a source editor with highlighting; saves are atomic and a save based on an outdated copy is refused rather than overwriting it · Compile shows the PDF beside the source; a failed compile keeps the last good PDF and shows the error with its line number · The output can be linked to an existing PDF blob, and publishing replaces its bytes while keeping its id and filename · Compilation is explicit, time-limited, runs in a temporary folder with shell escape disabled, and never blocks saving · Without a LaTeX engine, editing still works and the UI and `media-manager doctor` say what to install"
