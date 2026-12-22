@@ -45,7 +45,7 @@
 	function setAutoSave(enabled: boolean) {
 		settingsStore.updateSetting('autoSaveOnAdvance', enabled);
 	}
-	function setGridSize(value: 'small' | 'medium' | 'large') {
+	function setGridSize(value: 'small' | 'medium' | 'large' | 'xlarge') {
 		settingsStore.updateSetting('gridSize', value);
 	}
 
@@ -55,7 +55,7 @@
 	}
 
 	const gridSizeLabel = $derived(
-		settings.gridSize === 'small' ? 'Small' : settings.gridSize === 'large' ? 'Large' : 'Medium'
+		{ small: 'Small', medium: 'Medium', large: 'Large', xlarge: 'Extra large' }[settings.gridSize]
 	);
 </script>
 
@@ -105,7 +105,7 @@
 					<Select.Root
 						type="single"
 						value={settings.gridSize}
-						onValueChange={(v) => v && setGridSize(v as 'small' | 'medium' | 'large')}
+						onValueChange={(v) => v && setGridSize(v as 'small' | 'medium' | 'large' | 'xlarge')}
 					>
 						<Select.Trigger id="grid-size-setting" class="w-[120px]">{gridSizeLabel}</Select.Trigger
 						>
@@ -113,6 +113,7 @@
 							<Select.Item value="small">Small</Select.Item>
 							<Select.Item value="medium">Medium</Select.Item>
 							<Select.Item value="large">Large</Select.Item>
+							<Select.Item value="xlarge">Extra large</Select.Item>
 						</Select.Content>
 					</Select.Root>
 				</div>

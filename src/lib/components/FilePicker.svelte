@@ -1,8 +1,10 @@
 <script lang="ts">
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
+	import FilePreviewDialog from './FilePreviewDialog.svelte';
+	import { untrack } from 'svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
-	import { Search, File, X, ExternalLink, Plus } from 'lucide-svelte';
+	import { Search, File, X, ArrowUpRight, Plus, Expand } from 'lucide-svelte';
 	import { apiListFiles, apiListClassMembers, apiBlobUrl } from '$lib/api/files.js';
 	import { hasAllowedImageExtension } from '$lib/core/images.js';
 	import { refreshTrigger } from '$lib/stores/refreshTrigger.js';
@@ -29,6 +31,10 @@
 		trigger?: boolean;
 	} = $props();
 	let files = $state<FileItem[]>([]);
+	let knownFiles = $state<Record<string, FileItem>>({});
+	let loaded = $state(false);
+	let previewId = $state('');
+	let previewOpen = $state(false);
 	let loading = $state(false);
 	let query = $state('');
 	let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -40,7 +46,7 @@
 
 	/** Resolve a file_id to its filename (used for thumbnails + image-extension detection). */
 	function nameFor(id: string): string {
-		return files.find((f) => f.id === id)?.file_name ?? '';
+		return knownFiles[id]?.file_name ?? '';
 	}
 
 	/**
@@ -49,7 +55,7 @@
 	 * "Warm sunset" rather than "sunset.png".
 	 */
 	function labelFor(id: string): string {
-		const f = files.find((x) => x.id === id);
+		const f = knownFiles[id];
 		return (f?.title_value && f.title_value.trim()) || f?.file_name || '';
 	}
 
@@ -65,10 +71,15 @@
 				? await apiListClassMembers(classId, { query: query || undefined })
 				: await apiListFiles({ query: query || undefined });
 			files = res.files;
+			knownFiles = {
+				...knownFiles,
+				...Object.fromEntries(res.files.map((file) => [file.id, file]))
+			};
 		} catch (e) {
 			console.error('FilePicker: failed to fetch files', e);
 		} finally {
 			loading = false;
+			loaded = true;
 		}
 	}
 
@@ -79,13 +90,14 @@
 	}
 
 	$effect(() => {
-		if (open) fetchFiles();
+		void classId;
+		if (open) untrack(() => void fetchFiles());
 	});
 
 	// When a value is set but we haven't loaded the blob list yet, load it once so the trigger button
 	// can show the resolved filename instead of the raw file_id.
 	$effect(() => {
-		if (selectedIds.length > 0 && files.length === 0 && !loading) fetchFiles();
+		if (selectedIds.length > 0 && !loaded && !loading) untrack(() => void fetchFiles());
 	});
 
 	// The cached `files` list backs the collapsed trigger's label/thumbnail. When a blob is renamed or
@@ -96,7 +108,7 @@
 		const n = $refreshTrigger;
 		if (n !== lastRefresh) {
 			lastRefresh = n;
-			if (selectedIds.length > 0) fetchFiles();
+			if (selectedIds.length > 0) untrack(() => void fetchFiles());
 		}
 	});
 
@@ -120,42 +132,69 @@
 	}
 </script>
 
+{#snippet previewAction(id: string)}
+	<Button
+		variant="ghost"
+		size="icon"
+		class="size-8 shrink-0"
+		aria-label={`Preview ${nameFor(id) || 'file'}`}
+		disabled={!nameFor(id) || knownFiles[id]?.missing}
+		onclick={() => {
+			previewId = id;
+			previewOpen = true;
+		}}
+	>
+		<Expand class="size-4" />
+	</Button>
+{/snippet}
+
+{#snippet fileNavigation(id: string)}
+	<Button
+		variant="ghost"
+		size="icon"
+		class="size-8 shrink-0"
+		href={`/files?file=${encodeURIComponent(id)}`}
+		target="_blank"
+		rel="noopener noreferrer"
+		aria-label={`Go to file: ${nameFor(id) || 'selected file'}`}
+		title="Go to file"
+	>
+		<ArrowUpRight class="size-4" />
+	</Button>
+{/snippet}
+
 {#snippet fileChip(id: string)}
 	{@const name = nameFor(id)}
 	{@const label = labelFor(id)}
-	<span
-		class="inline-flex max-w-full items-center gap-1 rounded bg-muted px-2 py-1 text-sm"
-		title={label}
-	>
-		<span
-			class="flex size-6 shrink-0 items-center justify-center overflow-hidden rounded bg-background"
+	<div class="flex w-full min-w-0 items-center gap-2 rounded-md border px-2 py-1.5">
+		<Button
+			variant="ghost"
+			class="size-16 shrink-0 overflow-hidden bg-muted p-0"
+			aria-label={`Preview ${name || 'file'}`}
+			disabled={!name || knownFiles[id]?.missing}
+			onclick={() => {
+				previewId = id;
+				previewOpen = true;
+			}}
 		>
 			{#if name && hasAllowedImageExtension(name)}
 				<img src={apiBlobUrl(id)} alt={label} class="h-full w-full object-cover" loading="lazy" />
 			{:else}
-				<File class="size-3.5 text-muted-foreground" />
+				<File class="size-6 text-muted-foreground" />
 			{/if}
-		</span>
-		<span class="truncate">{label || 'Selected file'}</span>
-		<a
-			href={apiBlobUrl(id)}
-			target="_blank"
-			rel="noopener noreferrer"
-			class="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
-			aria-label="Open file in new tab"
-			title="Open in new tab"
-		>
-			<ExternalLink class="size-3.5" />
-		</a>
-		<button
-			type="button"
-			class="shrink-0 text-muted-foreground transition-colors hover:text-destructive"
+		</Button>
+		<span class="min-w-0 flex-1 truncate text-sm" title={label}>{label || 'Selected file'}</span>
+		{@render fileNavigation(id)}
+		<Button
+			variant="ghost"
+			size="icon"
+			class="size-8 shrink-0 text-muted-foreground hover:text-destructive"
 			onclick={() => removeId(id)}
 			aria-label="Remove file"
 		>
-			<X class="size-3.5" />
-		</button>
-	</span>
+			<X class="size-4" />
+		</Button>
+	</div>
 {/snippet}
 
 {#if !trigger}
@@ -166,7 +205,7 @@
 {:else if multiselect}
 	<div class="flex w-full flex-col gap-2">
 		{#if selectedIds.length > 0}
-			<div class="flex flex-wrap gap-1.5">
+			<div class="flex flex-col gap-1.5">
 				{#each selectedIds as id (id)}
 					{@render fileChip(id)}
 				{/each}
@@ -198,7 +237,7 @@
 					>
 						{#if selectedId}
 							<span
-								class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded bg-muted"
+								class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded bg-muted"
 							>
 								{#if selectedName && hasAllowedImageExtension(selectedName) && selectedUrl}
 									<img
@@ -221,26 +260,19 @@
 			{@render pickerContent()}
 		</Dialog.Root>
 		{#if selectedId}
-			{#if selectedUrl}
-				<a
-					href={selectedUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-					aria-label="Open file in new tab"
-					title="Open in new tab"
+			<div class="flex shrink-0 flex-col">
+				{@render previewAction(selectedId)}
+				{@render fileNavigation(selectedId)}
+				<Button
+					variant="ghost"
+					size="icon"
+					class="size-8 text-muted-foreground hover:text-destructive"
+					onclick={() => removeId(selectedId)}
+					aria-label="Clear file selection"
 				>
-					<ExternalLink class="size-4" />
-				</a>
-			{/if}
-			<button
-				type="button"
-				class="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-				onclick={() => removeId(selectedId)}
-				aria-label="Clear file selection"
-			>
-				<X class="size-4" />
-			</button>
+					<X class="size-4" />
+				</Button>
+			</div>
 		{/if}
 	</div>
 {/if}
@@ -297,3 +329,7 @@
 		</div>
 	</Dialog.Content>
 {/snippet}
+
+{#if previewId}
+	<FilePreviewDialog id={previewId} filename={nameFor(previewId)} bind:open={previewOpen} />
+{/if}

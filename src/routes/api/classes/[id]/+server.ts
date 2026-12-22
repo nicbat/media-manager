@@ -13,7 +13,7 @@ const ConfigPatchSchema = z.object({
 	// List sort (Item 9): a built-in or schema field key + direction. '' clears the override (default).
 	sortField: z.string().max(256).optional(),
 	sortDir: z.enum(['asc', 'desc']).optional(),
-	gridSize: z.enum(['small', 'medium', 'large']).optional(),
+	gridSize: z.enum(['small', 'medium', 'large', 'xlarge']).optional(),
 	// Per-class icon id (a curated Lucide id; '' resolves to the generic fallback when rendered).
 	icon: z.string().max(64).optional(),
 	// Verbose grid (Item 8): show each catalog tile's chosen fields as key/value rows.

@@ -331,9 +331,7 @@
 	<!-- Metadata panel (right) -->
 	<aside class="flex w-80 shrink-0 flex-col overflow-hidden border-l bg-background">
 		<div class="flex items-center justify-between border-b px-4 py-3">
-			<h2 class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-				Post details
-			</h2>
+			<h2 class="text-xs font-semibold text-muted-foreground">Post details</h2>
 			<div class="text-xs text-muted-foreground">
 				{#if autosave.status === 'saving'}
 					<Loader2 class="mr-1 inline size-3 animate-spin" /> Saving…
@@ -360,9 +358,7 @@
 
 			<!-- Frontmatter -->
 			<section>
-				<h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-					Frontmatter
-				</h3>
+				<h3 class="mb-2 text-xs font-semibold text-muted-foreground">Frontmatter</h3>
 				{#if loading}
 					<p class="text-sm text-muted-foreground">Loading…</p>
 				{:else}

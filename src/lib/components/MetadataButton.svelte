@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import { Button, buttonVariants } from '$lib/components/ui/button';
-	import { InfoIcon } from 'lucide-svelte';
+	import { InfoIcon, Trash2 } from 'lucide-svelte';
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import * as Collapsible from '$lib/components/ui/collapsible/index.js';
 	import { ChevronsUpDownIcon } from 'lucide-svelte';
@@ -29,7 +29,9 @@
 	let {
 		id = undefined as ImageId | undefined,
 		filename = undefined as string | undefined,
-		onchanged = undefined as (() => void) | undefined
+		onchanged = undefined as (() => void) | undefined,
+		ondelete = undefined as (() => void) | undefined,
+		deleteDisabled = false
 	} = $props();
 
 	/** Whether file metadata can be extracted for this file's type. Defaults to true when no filename is known. */
@@ -311,7 +313,7 @@
 
 	// Fetch metadata when dialog opens and we have an id
 	$effect(() => {
-		if (isOpen && id) {
+		if (isOpen && id && metadataSupported) {
 			fetchMetadata(id);
 		}
 	});
@@ -333,7 +335,7 @@
 <Dialog.Root bind:open={isOpen}>
 	<Tooltip.Root>
 		<Tooltip.Trigger>
-			{#if metadataSupported}
+			{#if metadataSupported || ondelete}
 				<Dialog.Trigger
 					class={buttonVariants({ variant: 'outline', size: 'icon' }) + ' relative'}
 					title={needsAttention ? 'Metadata — needs attention' : 'Metadata'}
@@ -373,27 +375,54 @@
 		</Tooltip.Content>
 	</Tooltip.Root>
 	<Dialog.Content>
-		<Dialog.Title>{isPdf ? 'PDF Metadata' : 'Image Metadata'}</Dialog.Title>
+		<Dialog.Title
+			>{!metadataSupported
+				? 'File information'
+				: isPdf
+					? 'PDF Metadata'
+					: 'Image Metadata'}</Dialog.Title
+		>
 		<Dialog.Description>
-			View detailed information about the {isPdf ? 'PDF document' : 'image file'}.
+			{#if metadataSupported}
+				View detailed information about the {isPdf ? 'PDF document' : 'image file'}.
+			{:else}
+				{filename}
+			{/if}
 		</Dialog.Description>
 		<div class="flex flex-wrap gap-2 py-2">
-			<Button
-				variant="outline"
-				size="sm"
-				disabled={stripLoading || loading || !metadata}
-				onclick={() => (confirmClearAllOpen = true)}
-			>
-				Clear all metadata
-			</Button>
-			{#if !isPdf}
+			{#if metadataSupported}
 				<Button
 					variant="outline"
 					size="sm"
 					disabled={stripLoading || loading || !metadata}
-					onclick={() => (confirmClearGpsOpen = true)}
+					onclick={() => (confirmClearAllOpen = true)}
 				>
-					Clear GPS only
+					Clear all metadata
+				</Button>
+				{#if !isPdf}
+					<Button
+						variant="outline"
+						size="sm"
+						disabled={stripLoading || loading || !metadata}
+						onclick={() => (confirmClearGpsOpen = true)}
+					>
+						Clear GPS only
+					</Button>
+				{/if}
+			{/if}
+			{#if ondelete}
+				<Button
+					variant="outline"
+					size="sm"
+					class="text-destructive hover:text-destructive"
+					disabled={deleteDisabled || stripLoading || fixExtLoading || dimFixLoading}
+					onclick={() => {
+						isOpen = false;
+						ondelete?.();
+					}}
+				>
+					<Trash2 class="size-4" />
+					Delete from disk
 				</Button>
 			{/if}
 		</div>
@@ -423,7 +452,9 @@
 		</AlertDialog.Root>
 		<ScrollArea class="h-[500px]">
 			<div class="space-y-6">
-				{#if loading}
+				{#if !metadataSupported}
+					<p class="text-sm text-muted-foreground">{unsupportedMessage}</p>
+				{:else if loading}
 					<div class="flex items-center justify-center py-8">
 						<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
 						<span class="ml-2 text-muted-foreground">Loading metadata...</span>

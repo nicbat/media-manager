@@ -7,13 +7,13 @@ import { writable } from 'svelte/store';
  * @param autoAdvanceToNextUnlinked - When true, after saving an unlinked image,
  *   automatically navigate to the next unlinked image in the current list
  * @param autoSaveOnAdvance - When true, save current edits before navigating to prev/next image
- * @param gridSize - Grid cell size: small | medium | large
+ * @param gridSize - Grid cell size: small | medium | large | xlarge
  * @param railCollapsed - When true, the Records Explorer type rail starts collapsed
  */
 export interface AppSettings {
 	autoAdvanceToNextUnlinked: boolean;
 	autoSaveOnAdvance: boolean;
-	gridSize: 'small' | 'medium' | 'large';
+	gridSize: 'small' | 'medium' | 'large' | 'xlarge';
 	railCollapsed: boolean;
 }
 
@@ -48,7 +48,9 @@ function createSettingsStore() {
 				set({
 					autoAdvanceToNextUnlinked: data.autoAdvanceToNextUnlinked ?? false,
 					autoSaveOnAdvance: data.autoSaveOnAdvance ?? false,
-					gridSize: ['small', 'medium', 'large'].includes(data.gridSize) ? data.gridSize : 'medium',
+					gridSize: ['small', 'medium', 'large', 'xlarge'].includes(data.gridSize)
+						? data.gridSize
+						: 'medium',
 					railCollapsed: data.railCollapsed ?? false
 				});
 			}

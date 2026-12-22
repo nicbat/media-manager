@@ -16,7 +16,7 @@ import { writeJsonFileAtomic } from './json.js';
  * media-scoped `classOrder` stays in `media/settings.json` (dormant until Item 41). The
  * `MediaSettings`/`readMediaSettings`/`writeMediaSettings` names are kept for call-site stability.
  *
- * @param gridSize - Grid cell size for every grid in the app: `small | medium | large`.
+ * @param gridSize - Grid cell size for every grid in the app: `small | medium | large | xlarge`.
  * @param autoAdvanceToNextUnlinked - After saving, advance to the next item automatically.
  * @param autoSaveOnAdvance - Save pending edits before moving to the previous/next item.
  * @param railCollapsed - Whether the Records Explorer type rail starts collapsed (layout pref).
@@ -25,7 +25,7 @@ import { writeJsonFileAtomic } from './json.js';
  * @param sortDir - The All Files hub sort direction; absent ⇒ `desc` (newest first).
  */
 export interface MediaSettings {
-	gridSize: 'small' | 'medium' | 'large';
+	gridSize: 'small' | 'medium' | 'large' | 'xlarge';
 	autoAdvanceToNextUnlinked: boolean;
 	autoSaveOnAdvance: boolean;
 	railCollapsed: boolean;
@@ -51,8 +51,8 @@ export const DEFAULT_MEDIA_SETTINGS: MediaSettings = {
 
 function coerce(raw: Record<string, unknown>): MediaSettings {
 	return {
-		gridSize: ['small', 'medium', 'large'].includes(raw.gridSize as string)
-			? (raw.gridSize as 'small' | 'medium' | 'large')
+		gridSize: ['small', 'medium', 'large', 'xlarge'].includes(raw.gridSize as string)
+			? (raw.gridSize as 'small' | 'medium' | 'large' | 'xlarge')
 			: DEFAULT_MEDIA_SETTINGS.gridSize,
 		autoAdvanceToNextUnlinked:
 			typeof raw.autoAdvanceToNextUnlinked === 'boolean'

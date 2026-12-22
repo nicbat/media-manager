@@ -107,7 +107,7 @@
 	 * with the catalog, multi-class, and `json` record grids. Synced from the store; changing it
 	 * persists globally (see {@link setSize}).
 	 */
-	let gridSize = $state<'small' | 'medium' | 'large'>('medium');
+	let gridSize = $state<'small' | 'medium' | 'large' | 'xlarge'>('medium');
 	/** Group the All Files / "any of" views by each file's exact set of classes (flat by default). */
 	let groupByClass = $state(false);
 	/**
@@ -721,7 +721,7 @@
 			: null
 	);
 	/** Persist a new grid size globally (every grid view subscribes to the settings store). */
-	function setSize(v: 'small' | 'medium' | 'large') {
+	function setSize(v: 'small' | 'medium' | 'large' | 'xlarge') {
 		gridSize = v;
 		settingsStore.updateSetting('gridSize', v);
 	}
@@ -1276,13 +1276,16 @@
 				<Select.Root
 					type="single"
 					value={gridSize}
-					onValueChange={(v) => setSize(v as 'small' | 'medium' | 'large')}
+					onValueChange={(v) => setSize(v as 'small' | 'medium' | 'large' | 'xlarge')}
 				>
-					<Select.Trigger class="h-8 w-28">{gridSize}</Select.Trigger>
+					<Select.Trigger class="h-8 w-28"
+						>{gridSize === 'xlarge' ? 'Extra large' : gridSize}</Select.Trigger
+					>
 					<Select.Content>
 						<Select.Item value="small">small</Select.Item>
 						<Select.Item value="medium">medium</Select.Item>
 						<Select.Item value="large">large</Select.Item>
+						<Select.Item value="xlarge">Extra large</Select.Item>
 					</Select.Content>
 				</Select.Root>
 			</div>
@@ -1414,6 +1417,13 @@
 				// With nothing open, `applyFiles` no longer protects a row — so this is where the row we
 				// were just editing picks up the server's exact rendering (resolved `record` refs and all).
 				void loadFiles({ quiet: true });
+			}}
+			onDeleted={(id) => {
+				selectedIds.delete(id);
+				if (editorFileId === id) editorFileId = null;
+				files = files.filter((file) => file.id !== id);
+				void Promise.all([loadMeta(), loadFiles()]);
+				triggerImageListRefresh();
 			}}
 			onSaved={(saved) => {
 				// A field autosave. Re-render the edited tile locally (the field may be the catalog's
